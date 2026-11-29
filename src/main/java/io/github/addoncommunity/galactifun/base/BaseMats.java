@@ -23,6 +23,7 @@ import io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun4.implementation.SlimefunItems;
 import io.github.thebusybiscuit.slimefun4.implementation.items.blocks.UnplaceableBlock;
 import io.github.thebusybiscuit.slimefun4.implementation.items.electric.machines.HeatedPressureChamber;
+import io.github.thebusybiscuit.slimefun4.implementation.items.electric.machines.ElectricPress;
 import io.github.thebusybiscuit.slimefun4.libraries.dough.items.CustomItemStack;
 
 /**
@@ -339,6 +340,7 @@ public final class BaseMats {
                 new ItemStack[]{ SPACE_GRADE_PLATE }
         );
         component(ULTRA_DUTY_SHEET, RecipeType.COMPRESSOR, new SlimefunItemStack(SPACE_GRADE_PLATE, 4));
+        Bukkit.getScheduler().runTask(Galactifun.instance(), BaseMats::registerElectricPressRecipes);
         component(GOLD_FOIL, RecipeType.COMPRESSOR, 4, SlimefunItems.GOLD_24K_BLOCK);
         component(REINFORCED_CHANNEL, RecipeType.ENHANCED_CRAFTING_TABLE, 8,
                 ALUMINUM_COMPOSITE_SHEET, null, ALUMINUM_COMPOSITE_SHEET,
@@ -496,6 +498,24 @@ public final class BaseMats {
                 Arrays.copyOf(new ItemStack[] { METHANE_ICE }, 9),
                 new SlimefunItemStack(Gas.METHANE.item(), 4)
         );
+    }
+
+    private static void registerElectricPressRecipes() {
+        for (var machine : java.util.List.of(SlimefunItems.ELECTRIC_PRESS, SlimefunItems.ELECTRIC_PRESS_2)) {
+            if (!(machine.getItem() instanceof ElectricPress press) || press.isDisabled()) continue;
+            for (var plate : java.util.List.of(ALUMINUM_COMPOSITE_SHEET, HEAVY_DUTY_SHEET, ULTRA_DUTY_SHEET)) {
+                var product = plate.getItem();
+                if (product == null || product.isDisabled()) continue;
+                var result = product.getRecipeOutput();
+                var present = press.getMachineRecipes().stream()
+                        .flatMap(recipe -> Arrays.stream(recipe.getOutput())).anyMatch(result::isSimilar);
+                if (!present) {
+                    var ingredients = Arrays.stream(product.getRecipe()).filter(java.util.Objects::nonNull)
+                            .map(ItemStack::clone).toArray(ItemStack[]::new);
+                    if (ingredients.length == 1) press.registerRecipe(16, ingredients, new ItemStack[]{result.clone()});
+                }
+            }
+        }
     }
 
     private static void component(SlimefunItemStack item, boolean unplaceable, RecipeType type, ItemStack... recipe) {
