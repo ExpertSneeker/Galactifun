@@ -28,7 +28,9 @@ public final class Sphere {
         Validate.isTrue((this.materials = materials).length != 0);
     }
 
-    public void generate(@Nonnull Location middle, @Nonnull LimitedRegion region, int min, int dev) {
+    // Coreages: Paper generates chunks on several worker threads at once; the shared
+    // instance state below (current region/middle/material) must not be interleaved.
+    public synchronized void generate(@Nonnull Location middle, @Nonnull LimitedRegion region, int min, int dev) {
         Validate.isTrue(min >= MIN_RADIUS && dev >= 0 && min + dev <= MAX_RADIUS, "Generation parameters out of bounds!");
         this.currentRegion = region;
         this.currentMiddle = middle;
