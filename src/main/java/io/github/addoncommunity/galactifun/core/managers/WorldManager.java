@@ -232,7 +232,10 @@ public final class WorldManager implements Listener {
             if (e.getTo().getWorld() != null && e.getFrom().getWorld() != e.getTo().getWorld()) {
                 PlanetaryWorld world = getWorld(e.getTo().getWorld());
                 PlanetaryWorld world2 = getWorld(e.getFrom().getWorld());
-                if (world != null && world2 != null) {
+                // Coreages: alien worlds are reachable only by rocket or stargate, from any world
+                // (main city, resource worlds and so on included), not only from another planet.
+                boolean toAlienWorld = getAlienWorld(e.getTo().getWorld()) != null;
+                if ((world != null && world2 != null) || toAlienWorld) {
                     boolean canTp = false;
                     for (MetadataValue value : e.getPlayer().getMetadata("CanTpAlienWorld")) {
                         canTp = value.asBoolean();
@@ -241,6 +244,9 @@ public final class WorldManager implements Listener {
                         e.getPlayer().removeMetadata("CanTpAlienWorld", Galactifun.instance());
                     } else {
                         e.setCancelled(true);
+                        if (toAlienWorld) {
+                            e.getPlayer().sendMessage(ChatColor.RED + "外星球只能乘坐火箭或通过星门前往");
+                        }
                     }
                 }
             }
