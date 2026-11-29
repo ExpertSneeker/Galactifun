@@ -20,6 +20,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Tag;
@@ -131,6 +132,14 @@ public final class WorldManager implements Listener {
         if (world instanceof AlienWorld alienWorld) {
             this.alienWorlds.put(world.world(), alienWorld);
         }
+    }
+
+    /**
+     * Reads an optional per-world string without adding a default entry to worlds.yml.
+     */
+    @Nullable
+    public String getOptionalString(AlienWorld world, String path) {
+        return this.config.getString(world.id() + '.' + path, null);
     }
 
     @SuppressWarnings("unchecked")
@@ -383,7 +392,11 @@ public final class WorldManager implements Listener {
                         );
                         ChatUtils.awaitInput(p, s -> {
                             if (s.equalsIgnoreCase("yes")) {
-                                PaperLib.teleportAsync(p, BaseUniverse.EARTH.world().getSpawnLocation());
+                                // Coreages: this planet -> Earth teleport is otherwise refused by onPlayerTeleport.
+                                p.setMetadata("CanTpAlienWorld", new FixedMetadataValue(Galactifun.instance(), true));
+                                PaperLib.teleportAsync(p, BaseUniverse.EARTH.world().getSpawnLocation())
+                                        .whenComplete((ok, error) -> Scheduler.run(
+                                                () -> p.removeMetadata("CanTpAlienWorld", Galactifun.instance())));
                                 WorldManager.this.respawnTimes.remove(p.getUniqueId());
                             }
                         });
@@ -450,12 +463,19 @@ public final class WorldManager implements Listener {
         if (world instanceof OrbitWorld orbitWorld && orbitWorld.getPlanet() instanceof PlanetaryWorld planet) {
             e.setCancelled(true);
             Location l = e.getEntity().getLocation();
-            e.getEntity().teleport(new Location(
-                    planet.world(),
-                    l.getX(),
-                    planet.world().getMaxHeight(),
-                    l.getZ()
-            ));
+            World target = planet.world();
+            // Coreages: land on the planet surface (dropping from the build limit was lethal), and
+            // let this teleport pass onPlayerTeleport, which otherwise blocks orbit -> planet and
+            // leaves the player floating in the void forever.
+            int y = Math.max(target.getHighestBlockYAt(l.getBlockX(), l.getBlockZ()) + 1, target.getMinHeight() + 1);
+            if (e.getEntity() instanceof Player p) {
+                p.setMetadata("CanTpAlienWorld", new FixedMetadataValue(Galactifun.instance(), true));
+                p.setFallDistance(0);
+            }
+            e.getEntity().teleport(new Location(target, l.getX(), y, l.getZ(), l.getYaw(), l.getPitch()));
+            if (e.getEntity() instanceof Player p) {
+                p.removeMetadata("CanTpAlienWorld", Galactifun.instance());
+            }
         }
     }
 

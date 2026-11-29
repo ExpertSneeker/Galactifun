@@ -24,7 +24,7 @@ dependencies {
 }
 
 group = "io.github.addoncommunity.galactifun"
-version = "coreages.20261129.planetlock.1"
+version = "coreages.20261129.orbit.2"
 description = "Galactifun"
 java.sourceCompatibility = JavaVersion.VERSION_17
 

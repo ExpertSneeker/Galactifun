@@ -13,6 +13,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.apache.commons.lang.Validate;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -85,7 +86,16 @@ public abstract class AlienWorld extends PlanetaryWorld {
 
         Galactifun.log(Level.INFO, "Loading planet " + name());
 
-        String worldName = "world_galactifun_" + this.id;
+        // Coreages: worlds.yml "<id>.world-name" can point an alien world at an existing world folder.
+        // Chunks already saved in that world are kept; only new chunks use this generator.
+        String configured = Galactifun.worldManager().getOptionalString(this, "world-name");
+        String worldName = configured == null || configured.isBlank()
+                ? "world_galactifun_" + this.id
+                : configured.trim();
+        if (Bukkit.getWorld(worldName) != null) {
+            Galactifun.log(Level.WARNING, "World " + worldName + " was loaded before " + name()
+                    + "; its existing generator stays in use");
+        }
 
         // Load or create world
         World world = new WorldCreator(worldName)
