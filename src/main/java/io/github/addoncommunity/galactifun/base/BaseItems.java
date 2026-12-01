@@ -158,6 +158,8 @@ public final class BaseItems {
             LoreBuilder.powerBuffer(512),
             LoreBuilder.powerPerSecond(256)
     );
+    private static final int ASSEMBLY_CRAFT_COST = 2_048;
+    private static final int ASSEMBLY_CAPACITY = 40_960;
     public static final SlimefunItemStack ASSEMBLY_TABLE = new SlimefunItemStack(
             "ASSEMBLY_TABLE",
             Material.SMITHING_TABLE,
@@ -166,7 +168,8 @@ public final class BaseItems {
             "&7建造各种物品",
             "",
             LoreBuilder.machine(MachineTier.END_GAME, MachineType.MACHINE),
-            LoreBuilder.power(2048, " 每个物品")
+            LoreBuilder.powerBuffer(ASSEMBLY_CAPACITY),
+            LoreBuilder.power(ASSEMBLY_CRAFT_COST, " 每个物品")
     );
     public static final SlimefunItemStack STARGATE_RING = new SlimefunItemStack(
             "STARGATE_RING",
@@ -533,7 +536,7 @@ public final class BaseItems {
                 SlimefunItems.STEEL_PLATE, SlimefunItems.ENHANCED_AUTO_CRAFTER, SlimefunItems.STEEL_PLATE,
                 SlimefunItems.CARGO_MOTOR, BaseMats.ADVANCED_PROCESSING_UNIT, SlimefunItems.CARGO_MOTOR,
                 SlimefunItems.REINFORCED_PLATE, SlimefunItems.REINFORCED_PLATE, SlimefunItems.REINFORCED_PLATE
-        }, 2048).register(galactifun);
+        }, ASSEMBLY_CRAFT_COST, ASSEMBLY_CAPACITY).register(galactifun);
 
         new StargateRing(CoreItemGroup.COMPONENTS, STARGATE_RING, AssemblyTable.TYPE, new ItemStack[] {
                 BaseMats.ULTRA_DUTY_SHEET, BaseMats.ULTRA_DUTY_SHEET, BaseMats.ULTRA_DUTY_SHEET, BaseMats.ULTRA_DUTY_SHEET, BaseMats.ULTRA_DUTY_SHEET, BaseMats.ULTRA_DUTY_SHEET,

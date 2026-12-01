@@ -44,8 +44,13 @@ public final class AssemblyTable extends CraftingBlock implements EnergyNetCompo
                   "",  "&c此配方在这显示的是错误的配方", "&c请在星际配方内查看正确的配方!"));
 
     private final int energy;
+    private final int capacity;
 
     public AssemblyTable(SlimefunItemStack item, ItemStack[] recipe, int energy) {
+        this(item, recipe, energy, energy);
+    }
+
+    public AssemblyTable(SlimefunItemStack item, ItemStack[] recipe, int energy, int capacity) {
         super(CoreItemGroup.MACHINES, item, RecipeType.ENHANCED_CRAFTING_TABLE, recipe);
         addRecipesFrom(TYPE);
         layout(new MachineLayout()
@@ -62,6 +67,7 @@ public final class AssemblyTable extends CraftingBlock implements EnergyNetCompo
                 })
         );
         this.energy = energy;
+        this.capacity = capacity;
     }
 
     @Override
@@ -99,7 +105,7 @@ public final class AssemblyTable extends CraftingBlock implements EnergyNetCompo
 
     @Override
     protected void onSuccessfulCraft(BlockMenu menu, ItemStack toOutput) {
-        setCharge(menu.getLocation(), 0);
+        removeCharge(menu.getLocation(), this.energy);
     }
 
     @Nonnull
@@ -110,7 +116,7 @@ public final class AssemblyTable extends CraftingBlock implements EnergyNetCompo
 
     @Override
     public int getCapacity() {
-        return this.energy;
+        return this.capacity;
     }
 
 }
