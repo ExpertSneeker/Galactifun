@@ -418,7 +418,7 @@ public final class BaseItems {
     public static final SlimefunItemStack FALLEN_SATELLITE_RELIC = new SlimefunItemStack(
             "FALLEN_SATELLITE_RELIC",
             Material.CHISELED_QUARTZ_BLOCK,
-            "&7遗迹: Kintups Yyhsdap",
+            "&7卫星残骸",
             "",
             "&7Aben s lapu yyrotok, kintups"
     );
