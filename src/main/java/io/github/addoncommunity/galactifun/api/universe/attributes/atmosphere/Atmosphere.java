@@ -13,6 +13,7 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 import io.github.addoncommunity.galactifun.Galactifun;
+import io.github.addoncommunity.galactifun.api.items.spacesuit.AdditionalSpaceProtection;
 import io.github.addoncommunity.galactifun.api.items.spacesuit.SpaceSuitProfile;
 import io.github.addoncommunity.galactifun.api.items.spacesuit.SpaceSuitStat;
 import io.github.thebusybiscuit.slimefun4.libraries.dough.collections.RandomizedSet;
@@ -97,7 +98,9 @@ public final class Atmosphere {
             int protection = Galactifun.protectionManager().protectionAt(player.getLocation(), effect);
             SpaceSuitStat stat = effect.stat();
             if (stat != null) {
-                protection += SpaceSuitProfile.get(player).getStat(stat);
+                int worn = SpaceSuitProfile.get(player).getStat(stat);
+                var extra = AdditionalSpaceProtection.provider();
+                protection += extra == null ? worn : Math.max(worn, extra.resistance(player, stat));
             }
 
             effect.apply(player, entry.getValue() - protection);
@@ -110,6 +113,12 @@ public final class Atmosphere {
 
     public double pressurizedCompositionOf(@Nonnull Gas gas) {
         return compositionOf(gas) * this.pressure;
+    }
+
+    public boolean requiresPersonalProtection(Player player) {
+        if (requiresOxygenTank() && !Galactifun.protectionManager().isOxygenBlock(player.getLocation())) return true;
+        return effects.entrySet().stream().anyMatch(entry -> entry.getKey().stat() != null
+                && entry.getValue() > Galactifun.protectionManager().protectionAt(player.getLocation(), entry.getKey()));
     }
 
     public boolean requiresOxygenTank() {

@@ -56,6 +56,7 @@ import org.bukkit.metadata.MetadataValue;
 import com.destroystokyo.paper.event.player.PlayerTeleportEndGatewayEvent;
 import io.github.addoncommunity.galactifun.Galactifun;
 import io.github.addoncommunity.galactifun.api.items.ExclusiveGEOResource;
+import io.github.addoncommunity.galactifun.api.items.spacesuit.AdditionalSpaceProtection;
 import io.github.addoncommunity.galactifun.api.items.spacesuit.SpaceSuitProfile;
 import io.github.addoncommunity.galactifun.api.universe.attributes.atmosphere.AtmosphericEffect;
 import io.github.addoncommunity.galactifun.api.worlds.AlienWorld;
@@ -153,6 +154,11 @@ public final class WorldManager implements Listener {
         }
     }
 
+    private boolean externalOxygen(Player player) {
+        var extra = AdditionalSpaceProtection.provider();
+        return extra != null && extra.suppliesOxygen(player);
+    }
+
     private void tickOxygen() {
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (p.getGameMode() == GameMode.SURVIVAL) {
@@ -160,6 +166,7 @@ public final class WorldManager implements Listener {
                 if (world != null
                         && world.atmosphere().requiresOxygenTank()
                         && !Galactifun.protectionManager().isOxygenBlock(p.getLocation())
+                        && !externalOxygen(p)
                         && !SpaceSuitProfile.get(p).consumeOxygen(20)
                         && !p.isDead()) {
                     p.sendMessage(ChatColor.RED + "你的氧气已耗尽!");

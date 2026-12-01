@@ -24,7 +24,7 @@ dependencies {
 }
 
 group = "io.github.addoncommunity.galactifun"
-version = "coreages.20261130.recipes.1"
+version = "coreages.20261201.field.1"
 description = "Galactifun"
 java.sourceCompatibility = JavaVersion.VERSION_17
 
