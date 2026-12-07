@@ -49,7 +49,8 @@ public final class ChunkStorage {
         Set<BlockPosition> toTag = new HashSet<>(positions);
         BlockPosition first = Iterables.get(positions, 0);
         Chunk chunk = first.getChunk();
-        toTag.removeIf(pos -> pos.getChunk() != chunk);
+        toTag.removeIf(pos -> !pos.getWorld().getUID().equals(chunk.getWorld().getUID())
+                || pos.getChunkX() != chunk.getX() || pos.getChunkZ() != chunk.getZ());
         DATA_TYPE.currentWorld = chunk.getWorld();
         chunk.getPersistentDataContainer().set(key, DATA_TYPE, toTag);
     }
@@ -111,7 +112,11 @@ public final class ChunkStorage {
     public static boolean untag(@Nonnull BlockPosition pos, @Nonnull String tag) {
         Set<BlockPosition> tagged = getTagged(pos.getChunk(), tag);
         if (tagged.remove(pos)) {
-            setTagged(tagged, tag);
+            if (tagged.isEmpty()) {
+                pos.getChunk().getPersistentDataContainer().remove(new NamespacedKey(Galactifun.instance(), tag));
+            } else {
+                setTagged(tagged, tag);
+            }
             return true;
         }
         return false;

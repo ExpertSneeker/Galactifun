@@ -317,7 +317,7 @@ public final class WorldManager implements Listener {
         AlienWorld world = this.alienWorlds.get(w);
         if (world != null) {
             SlimefunItemStack item = world.getMappedItem(b);
-            if (item != null && !removePlacedBlock(b)) {
+            if (item != null && !removePlacedBlock(b) && e.isDropItems()) {
                 e.setDropItems(false);
                 List<ItemStack> drops = new ArrayList<>();
                 drops.add(item.clone());

@@ -44,7 +44,7 @@ public final class CoreItemGroup {
             "blocks", new CustomItemStack(Material.COBBLESTONE, "&f星系方块")
     );
     public static final ItemGroup RELICS = new SubGroup(
-            "relics", new CustomItemStack(Material.CHISELED_POLISHED_BLACKSTONE, "&f星系遗迹")
+            "relics", new CustomItemStack(Material.CHISELED_POLISHED_BLACKSTONE, "&f星系残骸")
     );
 
     public static final AssemblyItemGroup ASSEMBLY_CATEGORY = new AssemblyItemGroup(

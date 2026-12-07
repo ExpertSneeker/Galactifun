@@ -411,14 +411,14 @@ public final class BaseItems {
     public static final SlimefunItemStack BROKEN_SOLAR_PANEL_RELIC = new SlimefunItemStack(
             "BROKEN_SOLAR_PANEL_RELIC",
             Material.DAYLIGHT_DETECTOR,
-            "&7遗迹: 'Lenap Ayanhcenlos Ayanamolop",
+            "&7残骸: 'Lenap Ayanhcenlos Ayanamolop",
             "",
             "&7'Lenap ayanhcenlos ayarats 'nehco"
     );
     public static final SlimefunItemStack FALLEN_SATELLITE_RELIC = new SlimefunItemStack(
             "FALLEN_SATELLITE_RELIC",
             Material.CHISELED_QUARTZ_BLOCK,
-            "&7卫星残骸",
+            "&7残骸: Kintups Yyhsdap",
             "",
             "&7Aben s lapu yyrotok, kintups"
     );

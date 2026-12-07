@@ -1,7 +1,9 @@
 package io.github.addoncommunity.galactifun.base.items;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -85,24 +87,30 @@ public final class AutomaticDoor extends MenuBlock {
                 Material mat = startBlock.getType();
 
                 if (SlimefunItem.getByItem(item) != null) return;
-                if (item != null && bannedTypes.contains(item.getType())) return;
+                if (bannedTypes.contains(mat) || (item != null && bannedTypes.contains(item.getType()))) return;
 
                 if (item == null || item.getType().isAir() || item.getType() == mat) {
-                    OfflinePlayer p = Bukkit.getOfflinePlayer(UUID.fromString(BlockStorage.getLocationInfo(l, "player")));
-                    if (!Slimefun.getProtectionManager().hasPermission(p, l, Interaction.BREAK_BLOCK)) return;
-
                     int size = item == null || item.getType().isAir() ?
                             mat.getMaxStackSize() :
                             item.getMaxStackSize() - item.getAmount();
-                    ItemStack itemStack = new ItemStack(mat);
+                    List<Block> panels = new ArrayList<>();
                     for (int i = 0; i < size; i++) {
                         if (startBlock.isEmpty() || startBlock.getType() != mat || BlockStorage.hasBlockInfo(startBlock)) break;
 
-                        startBlock.setType(Material.AIR);
-                        menu.pushItem(itemStack.clone(), INPUT_SLOT);
+                        panels.add(startBlock);
                         startBlock = startBlock.getRelative(direction);
                     }
+                    if (panels.isEmpty()) return;
 
+                    String ownerId = BlockStorage.getLocationInfo(l, "player");
+                    if (ownerId == null) return;
+                    Player owner = Bukkit.getPlayer(UUID.fromString(ownerId));
+                    if (owner != null && !canOpen(owner, b, panels)) return;
+                    if (players.stream().noneMatch(player -> canOpen(player, b, panels))) return;
+                    for (Block panel : panels) {
+                        panel.setType(Material.AIR);
+                        menu.pushItem(new ItemStack(mat), INPUT_SLOT);
+                    }
                     BlockStorage.addBlockInfo(l, ACTIVE, "false");
                 }
             }
@@ -126,7 +134,8 @@ public final class AutomaticDoor extends MenuBlock {
                     for (int i = 0; i < amount; i++) {
                         // add() modifies the current Location as well as returns it
                         Block next = start.add(v).getBlock();
-                        if (!next.isEmpty()) break;
+                        if (!next.isEmpty() || !Slimefun.getProtectionManager()
+                                .hasPermission(p, next.getLocation(), Interaction.PLACE_BLOCK)) break;
 
                         closeDoor = true;
 
@@ -139,6 +148,13 @@ public final class AutomaticDoor extends MenuBlock {
                 }
             }
         }
+    }
+
+    private boolean canOpen(Player player, Block controller, List<Block> panels) {
+        var protection = Slimefun.getProtectionManager();
+        return protection.hasPermission(player, controller.getLocation(), Interaction.BREAK_BLOCK)
+                && panels.stream().allMatch(panel ->
+                        protection.hasPermission(player, panel.getLocation(), Interaction.BREAK_BLOCK));
     }
 
     @Override
